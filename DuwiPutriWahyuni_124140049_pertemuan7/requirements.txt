@@ -1,0 +1,12 @@
+pyramid>=2.0.2
+pyramid-debugtoolbar
+pyramid_tm
+waitress
+sqlalchemy>=2.0.31
+zope.sqlalchemy
+psycopg2-binary
+alembic>=1.13
+marshmallow>=3.19,<4
+python-dotenv
+pytest
+webtest

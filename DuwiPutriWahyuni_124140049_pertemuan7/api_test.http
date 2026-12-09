@@ -1,0 +1,58 @@
+### Informasi API
+GET http://localhost:6543/
+
+### Daftar kategori
+GET http://localhost:6543/api/v1/categories
+
+### Buat kategori
+POST http://localhost:6543/api/v1/categories
+Content-Type: application/json
+
+{
+  "name": "Sejarah",
+  "description": "Buku sejarah."
+}
+
+### Detail kategori
+GET http://localhost:6543/api/v1/categories/1
+
+### Perbarui kategori
+PUT http://localhost:6543/api/v1/categories/1
+Content-Type: application/json
+
+{
+  "description": "Novel, cerpen, dan puisi."
+}
+
+### Hapus kategori (soft delete)
+DELETE http://localhost:6543/api/v1/categories/2
+
+### Daftar buku
+GET http://localhost:6543/api/v1/books
+
+### Buat buku
+POST http://localhost:6543/api/v1/books
+Content-Type: application/json
+
+{
+  "title": "Laskar Pelangi",
+  "author": "Andrea Hirata",
+  "isbn": "9789793062792",
+  "price": 95000,
+  "stock": 12,
+  "category_id": 1
+}
+
+### Detail buku
+GET http://localhost:6543/api/v1/books/1
+
+### Perbarui buku (parsial; ISBN tidak bisa diubah)
+PUT http://localhost:6543/api/v1/books/1
+Content-Type: application/json
+
+{
+  "stock": 5
+}
+
+### Hapus buku (soft delete)
+DELETE http://localhost:6543/api/v1/books/1

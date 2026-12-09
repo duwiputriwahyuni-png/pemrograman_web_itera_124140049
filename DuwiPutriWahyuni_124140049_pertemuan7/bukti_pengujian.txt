@@ -1,0 +1,58 @@
+Bukti Pengujian Pertemuan 7 — BooksAPI
+=====================================
+Tanggal pengujian: 9 Desember 2026
+Lingkungan: Python 3.12, venv terpisah di luar repo.
+Catatan jujur: pengujian lokal ini memakai SQLite sementara karena
+PostgreSQL tidak tersedia di lingkungan pembuatan proyek. Konfigurasi
+PostgreSQL (DATABASE_URL di .env) dijelaskan di README.md dan dipakai
+pada mesin praktikan; PostgreSQL belum diuji di lingkungan ini.
+
+1) Unit test pytest
+-------------------
+Perintah: python -m pytest -v
+
+tests/test_books.py::test_create_and_get_book PASSED                     [ 10%]
+tests/test_books.py::test_get_book_not_found PASSED                      [ 20%]
+tests/test_books.py::test_create_book_unknown_category PASSED            [ 30%]
+tests/test_books.py::test_create_book_validation_error PASSED            [ 40%]
+tests/test_books.py::test_update_book_partial_and_isbn_immutable PASSED  [ 50%]
+tests/test_books.py::test_delete_book_soft_delete PASSED                 [ 60%]
+tests/test_categories.py::test_create_and_list_category PASSED           [ 70%]
+tests/test_categories.py::test_create_category_validation_error PASSED   [ 80%]
+tests/test_categories.py::test_create_category_duplicate_name PASSED     [ 90%]
+tests/test_categories.py::test_get_category_not_found PASSED             [100%]
+======================== 10 passed, 3 warnings in 0.38s =======================
+
+2) Migrasi Alembic (SQLite sementara)
+-------------------------------------
+Perintah: DATABASE_URL=sqlite:////tmp/p7-migrasi.sqlite alembic upgrade head
+Hasil:
+  INFO  [alembic.runtime.migration] Running upgrade  -> 0001, Migrasi awal: tabel categories dan books.
+  alembic current -> 0001 (head)
+  tabel terbentuk: alembic_version, books, categories
+  foreign key books: category_id -> categories.id
+
+3) Seeding data contoh
+----------------------
+Perintah: initialize_books_api_db development.ini
+Hasil: Database terinisialisasi. 5 baris data contoh dibuat.
+       (2 kategori + 3 buku)
+
+4) Server pserve + curl (SQLite sementara)
+------------------------------------------
+Perintah: pserve development.ini   (DATABASE_URL diarahkan ke SQLite)
+
+$ curl http://localhost:6543/
+{"name": "BooksAPI", "description": "REST API perpustakaan (Category & Book) dengan Pyramid, SQLAlchemy, Alembic, PostgreSQL, dan Marshmallow.", "version": "1.0.0", "endpoints": {"categories": "/api/v1/categories", "category_detail": "/api/v1/categories/{id}", "books": "/api/v1/books", "book_detail": "/api/v1/books/{id}"}}
+HTTP 200
+
+$ curl http://localhost:6543/api/v1/books
+[{"id": 1, "title": "Laskar Pelangi", "author": "Andrea Hirata", "isbn": "9789793062792", "price": 95000.0, "stock": 12, "category_id": 1, "category_name": "Fiksi", "is_active": true, ...},
+ {"id": 2, "title": "Bumi Manusia", "author": "Pramoedya Ananta Toer", "isbn": "9789799731231", "price": 125000.0, "stock": 7, "category_id": 1, "category_name": "Fiksi", "is_active": true, ...},
+ {"id": 3, "title": "Python untuk Pemula", "author": "Duwi Putri Wahyuni", "isbn": "9786020000001", "price": 150000.0, "stock": 20, "category_id": 2, "category_name": "Pemrograman", "is_active": true, ...}]
+HTTP 200
+
+$ curl http://localhost:6543/api/v1/categories
+[{"id": 1, "name": "Fiksi", "description": "Novel dan cerita fiksi.", "is_active": true, ...},
+ {"id": 2, "name": "Pemrograman", "description": "Buku teknis pemrograman.", "is_active": true, ...}]
+HTTP 200
